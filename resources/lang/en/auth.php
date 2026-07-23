@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'failed' => 'These credentials do not match our records.',
+    'password' => 'The provided password is incorrect.',
+    'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
+    'login' => 'Login',
+    'register' => 'Register',
+    'logout' => 'Logout',
+    'email' => 'Email Address',
+    'password_label' => 'Password',
+    'confirm_password' => 'Confirm Password',
+    'remember_me' => 'Remember Me',
+    'forgot_password' => 'Forgot Your Password?',
+    'reset_password' => 'Reset Password',
+    'send_reset_link' => 'Send Password Reset Link',
+    'new_password' => 'New Password',
+    'name' => 'Full Name',
+    'have_account' => 'Already have an account?',
+    'no_account' => 'Don\'t have an account?',
+    'verify_email' => 'Verify Email Address',
+    'verification_link_sent' => 'A verification link has been sent to your email address.',
+    'resend_verification' => 'Resend Verification Email',
+    'welcome_back' => 'Welcome back',
+    'sign_in_to_continue' => 'Sign in to continue to your account',
+    'create_account' => 'Create your account',
+    'join_us_today' => 'Join us today',
+];

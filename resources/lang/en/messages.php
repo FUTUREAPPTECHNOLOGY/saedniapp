@@ -1,0 +1,96 @@
+<?php
+
+return [
+    'welcome' => 'Welcome back, :name!',
+    'success' => 'Operation completed successfully.',
+    'error' => 'An error occurred.',
+    'validation_error' => 'The given data was invalid.',
+    'not_found' => ':item not found.',
+    'unauthenticated' => 'Unauthenticated. Please login.',
+    'unauthorized' => 'You are not authorized to perform this action.',
+    'route_not_found' => 'The requested route was not found.',
+    'too_many_requests' => 'Too many requests. Please slow down.',
+    'server_error' => 'Internal server error. Please try again later.',
+    'email_verified' => 'Email verified successfully.',
+    'email_already_verified' => 'Email is already verified.',
+    'password_reset_sent' => 'Password reset link sent to your email.',
+    'password_reset_success' => 'Password reset successfully.',
+    'password_changed' => 'Password changed successfully.',
+    'profile_updated' => 'Profile updated successfully.',
+    'logged_in' => 'Logged in successfully.',
+    'logged_out' => 'Logged out successfully.',
+    'registered' => 'Account created successfully.',
+
+    // OTP
+    'otp_sent'        => 'Verification code sent to your phone.',
+    'otp_sms_body'    => 'Your verification code is :code',
+    'otp_send_failed' => 'Could not send the verification code right now. Please try again.',
+    'otp_invalid'     => 'Invalid or expired verification code.',
+    'phone_not_found' => 'Phone number is not registered.',
+
+    // FCM
+    'fcm_token_updated' => 'Notification token updated successfully.',
+
+    // Vehicle
+    'vehicle_created' => 'Vehicle registered successfully.',
+    'vehicle_updated' => 'Vehicle updated successfully.',
+    'vehicle_not_found' => 'No vehicle registered for this account.',
+
+    // Subscription
+    'no_subscription' => 'No subscription found.',
+    'no_subscription_to_renew' => 'No subscription available for renewal.',
+    'subscription_created' => 'Subscription created successfully.',
+    'subscription_renewed' => 'Subscription renewed successfully.',
+    'subscription_cancelled' => 'Subscription cancelled successfully.',
+    'subscription_cannot_be_cancelled' => 'This subscription cannot be cancelled.',
+    'subscription_already_active' => 'You already have an active subscription.',
+    'subscription_pending_payment' => 'A pending subscription awaiting payment exists for this vehicle. Complete the payment to activate it.',
+    'subscription_activated' => 'Subscription activated successfully.',
+    'subscription_not_inspected' => 'No subscription awaiting payment after inspection.',
+    'plan_not_available_for_vehicle_origin' => 'This plan is not available for the selected vehicle origin.',
+    'no_payment_required' => 'No payment is required for this subscription.',
+    'no_payment_required_general' => 'No payment is required.',
+    'payment_initiated' => 'Payment initiated successfully.',
+    'booking_rescheduled'    => 'Booking appointment rescheduled successfully.',
+    'service_added'          => 'Service added successfully.',
+    'service_already_active' => 'This service is already active on this booking.',
+    'booking_not_found'      => 'Booking not found or no longer active.',
+    'payment_link_active'    => 'An active payment link already exists, complete the payment.',
+    'pending_towing_payment' => 'You have another booking with an unpaid towing fee. Complete the payment or cancel the previous booking.',
+    'payment_id_required' => 'Payment ID is required.',
+    'payment_success' => 'Payment completed successfully.',
+    'payment_failed' => 'Payment failed or was cancelled.',
+    'payment_not_found'     => 'Payment record not found.',
+    'payment_not_initiated' => 'Payment has not been initiated yet — no gateway identifier available.',
+    'payment_verification_failed' => 'Could not verify payment status. Please try again.',
+    'idempotency_key_required' => 'Idempotency-Key header is required for this request.',
+    'idempotency_key_invalid' => 'Idempotency-Key must be between 8 and 128 characters.',
+    'idempotency_key_mismatch' => 'Idempotency-Key was reused with different request data.',
+    'idempotency_key_in_progress' => 'A request with this Idempotency-Key is already being processed.',
+    'inspection_not_pending'  => 'This subscription is not pending inspection.',
+    'inspection_fee_not_paid' => 'Cannot complete inspection before the inspection fee is paid.',
+    'booking_date_full' => 'This date is fully booked. Please choose a different date.',
+
+    // Rental
+    'no_rental' => 'No rental found for this booking.',
+    'rental_not_requested' => 'Car rental was not requested for this booking.',
+    'rental_already_started' => 'Rental has already been started.',
+    'rental_not_active' => 'No active rental to return.',
+    'rental_started' => 'Car rental started successfully.',
+    'rental_returned' => 'Car returned and invoice calculated.',
+    'rental_return_requested' => 'Car return request submitted. Admin will review the days and send the invoice after approval.',
+    'booking_report_required_before_completion' => 'A maintenance report must be sent before completing this booking. The report may contain notes, an attachment, items, or a cost only.',
+    'report_content_required' => 'Add at least one report detail: notes, an attachment, an item, or a cost.',
+    'replacement_car_not_available' => 'Selected replacement car is not available.',
+
+    // Legal pages
+    'terms_title' => 'Terms & Conditions',
+    'privacy_title' => 'Privacy Policy',
+
+    // Next steps
+    'next_step_inspection' => 'Please visit the maintenance center for vehicle inspection and pay the inspection fee.',
+    'next_step_payment_upfront' => 'Please pay the inspection fee first, then visit the maintenance center for vehicle inspection.',
+    'next_step_payment' => 'Vehicle inspected successfully. Please complete the subscription payment.',
+    'next_step_wait' => 'Your subscription will activate automatically in :days days.',
+    'next_step_renew' => 'Your subscription is expiring soon. Renew now to stay covered.',
+];

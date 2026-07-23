@@ -1,0 +1,959 @@
+{
+	"info": {
+		"name": "Saadny API V1",
+		"description": "Saadny - Car Maintenance Subscription Platform API\n\nBase URL: {{base_url}}/api/v1\n\nAuthentication: Bearer Token (Sanctum)\n\nAll responses follow: { status, message, data }\n\nPayment Flow:\n1. API returns payment_url in response\n2. Flutter opens payment_url in WebView\n3. User pays → MyFatoorah redirects to /payment/callback\n4. Backend verifies server-side with MyFatoorah API (amount + status)\n5. Fulfills action + sends FCM notification to user\n6. Webhook (POST /payment/webhook) provides server-to-server backup\n7. Reconciliation command sweeps stale PENDING payments every 15 min\n\n⚠️ Idempotency-Key (REQUIRED):\nAll payment-initiating POST endpoints require an Idempotency-Key header (UUID v4).\nReuse the same key on retry to prevent double-charging.\nResponses cached for 24h. See /docs/API_DOCUMENTATION.md for details.\n\nPrice Security:\nAll prices are determined server-side from database records (by ID).\nClient NEVER sends 'amount' or 'price' in request body.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000"
+		},
+		{
+			"key": "token",
+			"value": ""
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "Auth",
+			"description": "Authentication endpoints - OTP and legacy email/password",
+			"item": [
+				{
+					"name": "Send OTP",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"auth": { "type": "noauth" },
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"phone\": \"0512345678\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/auth/otp/send",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "auth", "otp", "send"]
+						},
+						"description": "Send OTP verification code to phone number.\n\nRate limit: 5 requests/minute\n\nPhone format: 05XXXXXXXX (Saudi)"
+					}
+				},
+				{
+					"name": "Verify OTP",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var json = pm.response.json();",
+									"if (json.data && json.data.token) {",
+									"    pm.collectionVariables.set('token', json.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"auth": { "type": "noauth" },
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"phone\": \"0512345678\",\n    \"code\": \"123456\",\n    \"device_name\": \"Postman\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/auth/otp/verify",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "auth", "otp", "verify"]
+						},
+						"description": "Verify OTP code. Returns auth token.\n\nAuto-creates user if phone is new.\n\nToken is saved automatically to collection variable."
+					}
+				},
+				{
+					"name": "Register (Legacy)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var json = pm.response.json();",
+									"if (json.data && json.data.token) {",
+									"    pm.collectionVariables.set('token', json.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"auth": { "type": "noauth" },
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Ahmed\",\n    \"email\": \"ahmed@example.com\",\n    \"password\": \"Password123\",\n    \"password_confirmation\": \"Password123\",\n    \"phone\": \"0512345678\",\n    \"locale\": \"ar\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/register",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "register"]
+						},
+						"description": "Legacy email/password registration.\n\nPrimary auth is OTP — use this only if needed."
+					}
+				},
+				{
+					"name": "Login (Legacy)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var json = pm.response.json();",
+									"if (json.data && json.data.token) {",
+									"    pm.collectionVariables.set('token', json.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"auth": { "type": "noauth" },
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"ahmed@example.com\",\n    \"password\": \"Password123\",\n    \"device_name\": \"Postman\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/login",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "login"]
+						}
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/logout",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "logout"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Profile",
+			"description": "User profile management",
+			"item": [
+				{
+					"name": "Get Profile",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/profile",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "profile"]
+						}
+					}
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Ahmed Mohammed\",\n    \"email\": \"ahmed@example.com\",\n    \"locale\": \"ar\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/profile",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "profile"]
+						}
+					}
+				},
+				{
+					"name": "Change Password",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"current_password\": \"Password123\",\n    \"password\": \"NewPassword456\",\n    \"password_confirmation\": \"NewPassword456\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/change-password",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "change-password"]
+						}
+					}
+				},
+				{
+					"name": "Update FCM Token",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"fcm_token\": \"your_fcm_token_here\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/fcm-token",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "fcm-token"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Lookups",
+			"description": "Public car data lookups (no auth required)",
+			"item": [
+				{
+					"name": "Get Origins",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"auth": { "type": "noauth" },
+						"url": {
+							"raw": "{{base_url}}/api/v1/lookups/origins",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "lookups", "origins"]
+						},
+						"description": "Get all manufacturer origins (American, German, Korean...)"
+					}
+				},
+				{
+					"name": "Get Brands by Origin",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"auth": { "type": "noauth" },
+						"url": {
+							"raw": "{{base_url}}/api/v1/lookups/brands?origin_id=1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "lookups", "brands"],
+							"query": [
+								{ "key": "origin_id", "value": "1" }
+							]
+						},
+						"description": "Get car brands for a specific origin.\n\norigin_id: required, integer"
+					}
+				},
+				{
+					"name": "Get Models by Brand",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"auth": { "type": "noauth" },
+						"url": {
+							"raw": "{{base_url}}/api/v1/lookups/models?brand_id=1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "lookups", "models"],
+							"query": [
+								{ "key": "brand_id", "value": "1" }
+							]
+						},
+						"description": "Get car models for a specific brand.\n\nbrand_id: required, integer"
+					}
+				}
+			]
+		},
+		{
+			"name": "Subscription Plans",
+			"description": "View available subscription plans (public)",
+			"item": [
+				{
+					"name": "Get All Plans",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"auth": { "type": "noauth" },
+						"url": {
+							"raw": "{{base_url}}/api/v1/subscription-plans",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "subscription-plans"]
+						},
+						"description": "Get all active plans.\n\nResponse includes: type, name, base_price, towing_price, rental_car_price, inspection_fee"
+					}
+				}
+			]
+		},
+		{
+			"name": "Vehicles",
+			"description": "User vehicle management (max 2 vehicles per user)",
+			"item": [
+				{
+					"name": "Get Vehicles",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/vehicles",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "vehicles"]
+						},
+						"description": "Get all vehicles associated with the user."
+					}
+				},
+				{
+					"name": "Get Vehicle Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/vehicles/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "vehicles", "1"]
+						},
+						"description": "Get specific vehicle details."
+					}
+				},
+				{
+					"name": "Create Vehicle",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"manufacturer_origin_id\": 1,\n    \"car_brand_id\": 1,\n    \"car_model_id\": 1,\n    \"year\": 2023,\n    \"vehicle_type\": \"sedan\",\n    \"vin\": \"1G1ZT53806F109186\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/vehicles",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "vehicles"]
+						},
+						"description": "Register user's vehicle. Max 2 vehicles per user.\n\nvehicle_type: sedan | suv | pickup | van | truck | minibus\nvin: max 17 chars, unique\nyear: 1990 to current+1"
+					}
+				},
+				{
+					"name": "Update Vehicle",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"manufacturer_origin_id\": 1,\n    \"car_brand_id\": 1,\n    \"car_model_id\": 1,\n    \"year\": 2024,\n    \"vehicle_type\": \"suv\",\n    \"vin\": \"1G1ZT53806F109186\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/vehicles/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "vehicles", "1"]
+						}
+					}
+				},
+				{
+					"name": "Delete Vehicle",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/vehicles/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "vehicles", "1"]
+						},
+						"description": "Delete vehicle. Prevented if vehicle has an active/pending subscription."
+					}
+				}
+			]
+		},
+		{
+			"name": "Subscriptions",
+			"description": "User subscription management.\n\n⚠️ All create/renew endpoints now return payment_url — open in WebView for user to pay.",
+			"item": [
+				{
+					"name": "Get All Subscriptions",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/subscriptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "subscriptions"]
+						},
+						"description": "Get all subscriptions for the user."
+					}
+				},
+				{
+					"name": "Get Subscription Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/subscriptions/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "subscriptions", "1"]
+						},
+						"description": "Get details of a specific subscription."
+					}
+				},
+				{
+					"name": "Subscribe (Immediate)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Idempotency-Key", "value": "{{$guid}}", "description": "REQUIRED — UUID v4. Reuse on retry to avoid double-charge. 24h TTL." }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"vehicle_id\": 1,\n    \"plan_id\": 1,\n    \"activation_type\": \"immediate\",\n    \"includes_towing\": true,\n    \"includes_rental_car\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/subscriptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "subscriptions"]
+						},
+						"description": "Create subscription with IMMEDIATE activation.\n\nFlow:\n1. Call this → get payment_url (inspection_fee only)\n2. Open payment_url in WebView\n3. User pays → callback sets inspection_fee_paid=true\n4. Admin inspects car → approves → status becomes inspected\n5. Backend auto-generates subscription payment_url + sends FCM notification with payment_url to user\n6. User opens notification → taps link → pays full subscription price\n7. Callback activates subscription → status: active\n\n⚠️ complete-payment endpoint still works as fallback if user wants to manually retry.\n\nResponse: { subscription, payment_url }\nStatus: pending_inspection"
+					}
+				},
+				{
+					"name": "Subscribe (90-Day Delayed)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Idempotency-Key", "value": "{{$guid}}", "description": "REQUIRED — UUID v4. Reuse on retry to avoid double-charge. 24h TTL." }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"vehicle_id\": 1,\n    \"plan_id\": 1,\n    \"activation_type\": \"delayed\",\n    \"includes_towing\": true,\n    \"includes_rental_car\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/subscriptions",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "subscriptions"]
+						},
+						"description": "Create subscription with 90-DAY delayed activation.\n\nFlow:\n1. Call this → get payment_url (for full subscription price)\n2. Open payment_url in WebView\n3. User pays → callback confirms payment\n4. Subscription auto-activates after 90 days\n\nResponse: { subscription, payment_url }\nStatus: pending"
+					}
+				},
+				{
+					"name": "Complete Payment (After Inspection)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Idempotency-Key", "value": "{{$guid}}", "description": "REQUIRED — UUID v4. Reuse on retry to avoid double-charge. 24h TTL." }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/subscriptions/1/complete-payment",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "subscriptions", "1", "complete-payment"]
+						},
+						"description": "Initiate full subscription payment after vehicle inspection (IMMEDIATE flow only).\n\nRequires status = inspected.\n\nFlow:\n1. Call this → get payment_url\n2. Open payment_url in WebView\n3. User pays → callback changes status: inspected → active\n\nResponse: { subscription, payment_url }"
+					}
+				},
+				{
+					"name": "Retry Payment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Idempotency-Key", "value": "{{$guid}}", "description": "REQUIRED — UUID v4. Reuse on retry to avoid double-charge. 24h TTL." }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/subscriptions/1/retry-payment",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "subscriptions", "1", "retry-payment"]
+						},
+						"description": "Retry a failed or abandoned payment for an existing subscription.\n\nUse when the user left the payment WebView without completing payment.\nDoes NOT create a new subscription — reuses the existing one.\n\nFinds subscription in: pending_inspection, pending, or inspected status.\n\nAmount/purpose determined by status:\n- inspected → total_price, purpose=subscription\n- pending_inspection (IMMEDIATE) → inspection_fee, purpose=inspection_fee\n- pending (DELAYED) → total_price, purpose=subscription\n\nResponse: { subscription, payment_url }"
+					}
+				},
+				{
+					"name": "Renew Subscription",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Idempotency-Key", "value": "{{$guid}}", "description": "REQUIRED — UUID v4. Reuse on retry to avoid double-charge. 24h TTL." }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"vehicle_id\": 1,\n    \"plan_id\": 1,\n    \"includes_towing\": true,\n    \"includes_rental_car\": false\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/subscriptions/renew",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "subscriptions", "renew"]
+						},
+						"description": "Renew subscription.\n\nCreates new subscription as ACTIVE immediately.\nPayment confirmation via callback.\n\nplan_id is optional — omit to keep same plan.\n\nResponse: { subscription, payment_url }"
+					}
+				},
+				{
+					"name": "Cancel Subscription",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/subscriptions/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "subscriptions", "1"]
+						},
+						"description": "Cancel current subscription.\n\nCancellable statuses: pending, pending_inspection, inspected, active"
+					}
+				}
+			]
+		},
+		{
+			"name": "Bookings",
+			"description": "Booking management.\n\n⚠️ If towing_requested=true and towing_cost > 0, response includes payment_url.",
+			"item": [
+				{
+					"name": "Get Available Dates",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bookings/available-dates",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bookings", "available-dates"]
+						},
+						"description": "Get available booking dates for next 30 days.\n\nResponse: [{ date, available (bool), remaining (int) }]"
+					}
+				},
+				{
+					"name": "Get All Bookings",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bookings",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bookings"]
+						}
+					}
+				},
+				{
+					"name": "Create Booking (with Towing - Paid)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Idempotency-Key", "value": "{{$guid}}", "description": "REQUIRED — UUID v4. Reuse on retry to avoid double-charge. 24h TTL." }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"scheduled_date\": \"2026-04-15\",\n    \"time_period\": \"morning\",\n    \"towing_requested\": true,\n    \"rental_car_requested\": false,\n    \"pickup_location\": \"شارع الملك فهد، الرياض\",\n    \"notes\": \"أرجو التواصل قبل الوصول\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/bookings",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bookings"]
+						},
+						"description": "Create a booking with towing (paid).\n\nRequires active subscription.\nMax 20 bookings per day (configurable).\n\ntime_period: morning (9am-4pm) | evening (4pm-9pm)\npickup_location: required if towing_requested=true\n\nTowing pricing:\n- Free: subscription.hasFreeTowing() → towing_cost=0, no payment_url returned\n- Discounted (150 SAR): subscriber with no free uses left\n- Full price (300 SAR): no towing in subscription\n\nResponse when towing_cost > 0: { booking, payment_url }\nResponse when towing is free: { booking } (no payment_url)"
+					}
+				},
+				{
+					"name": "Create Booking (Free Towing)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Idempotency-Key", "value": "{{$guid}}", "description": "REQUIRED — UUID v4. Reuse on retry to avoid double-charge. 24h TTL." }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"scheduled_date\": \"2026-04-15\",\n    \"time_period\": \"morning\",\n    \"towing_requested\": true,\n    \"rental_car_requested\": true,\n    \"pickup_location\": \"شارع الأمير محمد بن عبدالعزيز، الرياض\",\n    \"notes\": \"\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/bookings",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bookings"]
+						},
+						"description": "Create a booking when user has free towing in subscription.\n\ntowing_cost will be 0 → no payment_url in response.\n\nResponse: { booking } (no payment_url)"
+					}
+				},
+				{
+					"name": "Get Booking Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bookings/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bookings", "1"]
+						},
+						"description": "Get booking details with report and items."
+					}
+				},
+				{
+					"name": "Cancel Booking",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bookings/1/cancel",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bookings", "1", "cancel"]
+						},
+						"description": "Cancel a booking.\n\nOnly cancellable when status is: pending or confirmed."
+					}
+				}
+			]
+		},
+		{
+			"name": "Car Rental",
+			"description": "Car rental system (per booking).\n\n⚠️ Return Car now returns payment_url — open in WebView for user to pay rental amount.",
+			"item": [
+				{
+					"name": "Get Rental Status",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bookings/1/rental",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bookings", "1", "rental"]
+						},
+						"description": "Get rental status for a booking.\n\nResponse: { status, daily_rate, started_at, returned_at, total_days, total_amount }"
+					}
+				},
+				{
+					"name": "Start Rental",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bookings/1/rental/start",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bookings", "1", "rental", "start"]
+						},
+						"description": "Start car rental for a booking.\n\nBooking must have rental_car_requested=true.\nSets status to 'active' and started_at to now.\n\ndaily_rate:\n- Subscriber with rental package: 85 SAR/day\n- Without package: 130 SAR/day"
+					}
+				},
+				{
+					"name": "Return Car",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Idempotency-Key", "value": "{{$guid}}", "description": "REQUIRED — UUID v4. Reuse on retry to avoid double-charge. 24h TTL." }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/bookings/1/rental/return",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "bookings", "1", "rental", "return"]
+						},
+						"description": "Return rented car.\n\nCalculates: total_days = ceil(hours / 24), minimum 1 day\ntotal_amount = total_days × daily_rate\n\nInitiates payment via MyFatoorah.\n\nResponse: { rental, payment_url }\n\nFlow:\n1. Call this → get payment_url\n2. Open payment_url in WebView\n3. User pays → callback confirms rental payment"
+					}
+				}
+			]
+		},
+		{
+			"name": "Payment",
+			"description": "Payment callbacks from MyFatoorah.\n\n⚠️ These endpoints are called by MyFatoorah automatically — NOT by the Flutter app directly.\n\nFlutter only needs to open payment_url in WebView. MyFatoorah handles the redirect.\n\nSecurity:\n- All endpoints verify payment status server-side with MyFatoorah API (never trust query string alone)\n- Webhook endpoint uses MyFatoorah-Signature header for authentication\n- DB transactions with row locking prevent race conditions\n- Amount verification catches tampering attempts\n- Idempotent — safe to call multiple times for the same payment\n\nNotifications:\n- On success/failure → FCM push + database notification sent to user",
+			"item": [
+				{
+					"name": "Payment Callback (Success)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"auth": { "type": "noauth" },
+						"url": {
+							"raw": "{{base_url}}/api/v1/payment/callback?paymentId=PAYMENT_ID_FROM_MYFATOORAH",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "payment", "callback"],
+							"query": [
+								{ "key": "paymentId", "value": "PAYMENT_ID_FROM_MYFATOORAH" }
+							]
+						},
+						"description": "Called by MyFatoorah after successful payment.\n\nNO AUTH required — MyFatoorah calls this directly.\n\nSecurity: Verifies payment status server-side with MyFatoorah GetPaymentStatus API. Amount is verified against stored value (fails on mismatch). Uses DB transaction with row locking.\n\nWhat it does:\n- Verifies payment with MyFatoorah GetPaymentStatus API\n- Checks amount matches (anti-tampering)\n- Updates Payment record: status=paid, stores gateway_response\n- Fulfills action based on purpose:\n  • inspection_fee → subscription.inspection_fee_paid = true\n  • subscription → INSPECTED → ACTIVE (or confirms delayed)\n  • renewal → already ACTIVE, confirms payment\n  • booking_towing → towing payment confirmed\n  • rental → rental payment confirmed\n- Sends FCM push + database notification to user\n\nResponse: { payment_status, purpose, amount }"
+					}
+				},
+				{
+					"name": "Payment Error",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"auth": { "type": "noauth" },
+						"url": {
+							"raw": "{{base_url}}/api/v1/payment/error?paymentId=PAYMENT_ID_FROM_MYFATOORAH",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "payment", "error"],
+							"query": [
+								{ "key": "paymentId", "value": "PAYMENT_ID_FROM_MYFATOORAH" }
+							]
+						},
+						"description": "Called by MyFatoorah when payment fails or is cancelled.\n\nNO AUTH required — MyFatoorah calls this directly.\n\nSecurity: Verifies payment status server-side with MyFatoorah API (does NOT blindly trust the query string). If verification fails, logs warning but still returns error response.\n\nSends failure notification to user via FCM + database.\n\nResponse: { status: 'error', message }"
+					}
+				},
+				{
+					"name": "Payment Webhook (Server-to-Server)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json" },
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "MyFatoorah-Signature", "value": "YOUR_WEBHOOK_SECRET_HERE" }
+						],
+						"auth": { "type": "noauth" },
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"Event\": \"TransactionStatusChanged\",\n    \"Data\": {\n        \"InvoiceId\": \"123456\",\n        \"PaymentId\": \"07072400363908\",\n        \"TransactionId\": \"07072400363908\"\n    }\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/payment/webhook",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "payment", "webhook"]
+						},
+						"description": "Server-to-server notification from MyFatoorah.\n\nThis is the MOST RELIABLE payment confirmation — catches cases where the browser callback fails (user closed browser, network issue, etc).\n\nAuth: MyFatoorah-Signature header must match MYFATOORAH_WEBHOOK_SECRET env variable (timing-safe comparison via hash_equals).\n\nSetup in MyFatoorah Dashboard:\n1. Go to Integration Settings → Webhook\n2. URL: https://yourdomain.com/api/v1/payment/webhook\n3. Add header: MyFatoorah-Signature = <your-secret>\n4. Generate secret: openssl rand -hex 32\n5. Store in .env as MYFATOORAH_WEBHOOK_SECRET\n\nBehavior:\n- Verifies signature → 401 if invalid\n- Extracts PaymentId/InvoiceId from payload\n- Calls same HandleCallback logic (amount check, transaction lock, fulfillment, notifications)\n- Returns 200 on success, 500 on error (MyFatoorah will retry)\n- Returns 200 for unknown invoices (no point retrying)\n\nReconciliation:\nAs a safety net, `php artisan payments:reconcile` runs every 15 minutes to sweep stale PENDING payments and re-query MyFatoorah."
+					}
+				}
+			]
+		},
+		{
+			"name": "Notifications",
+			"description": "User notifications — list, mark as read, delete.\n\nAll notifications are stored in the database AND sent via FCM push.\n\nNotification types:\n\nBooking:\n  booking_created           New booking created\n  booking_confirmed         Booking confirmed by admin\n  booking_completed         Service completed\n  booking_cancelled         Booking cancelled\n\nRental:\n  rental_started            Rental car is ready\n  rental_returned           Car returned, amount charged\n\nSubscription:\n  subscription_activated    Subscription is now active\n  subscription_cancelled    Subscription cancelled\n  subscription_expired      Subscription has expired\n  subscription_expiry_warning  Expiring within 30 days\n\nInspection & Report:\n  inspection_completed      Vehicle inspection complete\n  report_sent               Maintenance report sent\n  report_approved           Report approved by user\n  report_rejected           Report rejected by user\n\nPayment:\n  payment_success           Payment received\n  payment_failed            Payment failed",
+			"item": [
+				{
+					"name": "Get Notifications",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/notifications?page=1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "notifications"],
+							"query": [
+								{ "key": "page", "value": "1", "description": "Page number (20 per page)" }
+							]
+						},
+						"description": "Get paginated list of notifications for the authenticated user (20 per page).\n\nResponse includes:\n- id: UUID of the notification\n- type: notification type (see types below)\n- title: notification title\n- body: notification body text\n- data: full data payload\n- read: boolean\n- read_at: ISO8601 timestamp or null\n- created_at: ISO8601 timestamp\n- unread_count: total unread notifications\n- pagination: current_page, last_page, per_page, total\n\nAll possible type values:\n  booking_created\n  booking_confirmed\n  booking_completed\n  booking_cancelled\n  rental_started\n  rental_returned\n  subscription_activated\n  subscription_cancelled\n  subscription_expired\n  subscription_expiry_warning\n  inspection_completed\n  report_sent\n  report_approved\n  report_rejected\n  payment_success\n  payment_failed"
+					}
+				},
+				{
+					"name": "Mark Notification as Read",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/notifications/:id/read",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "notifications", ":id", "read"],
+							"variable": [
+								{ "key": "id", "value": "NOTIFICATION_UUID_HERE" }
+							]
+						},
+						"description": "Mark a single notification as read.\n\n:id — UUID of the notification (from Get Notifications response)"
+					}
+				},
+				{
+					"name": "Mark All Notifications as Read",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/notifications/read-all",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "notifications", "read-all"]
+						},
+						"description": "Mark all unread notifications as read for the authenticated user."
+					}
+				},
+				{
+					"name": "Delete Notification",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/notifications/:id",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "notifications", ":id"],
+							"variable": [
+								{ "key": "id", "value": "NOTIFICATION_UUID_HERE" }
+							]
+						},
+						"description": "Delete a single notification by ID.\n\nReturns 204 No Content on success.\nReturns 404 if notification not found or doesn't belong to the user."
+					}
+				},
+				{
+					"name": "Delete All Notifications",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/notifications/all",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "notifications", "all"]
+						},
+						"description": "Delete all notifications for the authenticated user.\n\nReturns 204 No Content."
+					}
+				}
+			]
+		},
+		{
+			"name": "Reports",
+			"description": "Inspection reports",
+			"item": [
+				{
+					"name": "Get All Reports",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/reports",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "reports"]
+						}
+					}
+				},
+				{
+					"name": "Get Report Details",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"url": {
+							"raw": "{{base_url}}/api/v1/reports/1",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "reports", "1"]
+						},
+						"description": "Get report with items and booking details."
+					}
+				},
+				{
+					"name": "Approve Report",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"approved\": true\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/reports/1/respond",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "reports", "1", "respond"]
+						},
+						"description": "Approve a sent report.\n\nReport must be in 'sent' status."
+					}
+				},
+				{
+					"name": "Reject Report",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Accept", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"approved\": false,\n    \"rejection_reason\": \"التقرير غير مكتمل\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/api/v1/reports/1/respond",
+							"host": ["{{base_url}}"],
+							"path": ["api", "v1", "reports", "1", "respond"]
+						},
+						"description": "Reject a sent report.\n\nrejection_reason is required when approved=false."
+					}
+				}
+			]
+		}
+	]
+}
