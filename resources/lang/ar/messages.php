@@ -1,0 +1,97 @@
+<?php
+
+return [
+    'welcome' => 'مرحباً بعودتك، :name!',
+    'success' => 'تمت العملية بنجاح.',
+    'error' => 'حدث خطأ.',
+    'validation_error' => 'البيانات المُدخلة غير صحيحة.',
+    'not_found' => ':item غير موجود.',
+    'unauthenticated' => 'غير مُصادق عليه. يرجى تسجيل الدخول.',
+    'unauthorized' => 'غير مصرح لك بتنفيذ هذا الإجراء.',
+    'route_not_found' => 'المسار المطلوب غير موجود.',
+    'too_many_requests' => 'طلبات كثيرة جداً. يرجى التباطؤ.',
+    'server_error' => 'خطأ داخلي في الخادم. يرجى المحاولة لاحقاً.',
+    'email_verified' => 'تم التحقق من البريد الإلكتروني بنجاح.',
+    'email_already_verified' => 'البريد الإلكتروني محقق مسبقاً.',
+    'password_reset_sent' => 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.',
+    'password_reset_success' => 'تم إعادة تعيين كلمة المرور بنجاح.',
+    'password_changed' => 'تم تغيير كلمة المرور بنجاح.',
+    'profile_updated' => 'تم تحديث الملف الشخصي بنجاح.',
+    'logged_in' => 'تم تسجيل الدخول بنجاح.',
+    'logged_out' => 'تم تسجيل الخروج بنجاح.',
+    'registered' => 'تم إنشاء الحساب بنجاح.',
+
+    // OTP
+    'otp_sent'        => 'تم إرسال رمز التحقق إلى هاتفك.',
+    'otp_sms_body'    => 'رمز التحقق الخاص بك هو :code',
+    'otp_send_failed' => 'تعذر إرسال رمز التحقق حالياً. يرجى المحاولة مرة أخرى.',
+    'otp_invalid'     => 'رمز التحقق غير صحيح أو منتهي الصلاحية.',
+    'phone_not_found' => 'رقم الهاتف غير مسجل.',
+
+    // FCM
+    'fcm_token_updated' => 'تم تحديث رمز الإشعارات بنجاح.',
+
+    // Vehicle
+    'vehicle_created' => 'تم تسجيل السيارة بنجاح.',
+    'vehicle_updated' => 'تم تحديث بيانات السيارة بنجاح.',
+    'vehicle_not_found' => 'لا توجد سيارة مسجلة لهذا الحساب.',
+
+    // Subscription
+    'no_subscription' => 'لا يوجد اشتراك.',
+    'no_subscription_to_renew' => 'لا يوجد اشتراك قابل للتجديد.',
+    'subscription_created' => 'تم إنشاء الاشتراك بنجاح.',
+    'subscription_renewed' => 'تم تجديد الاشتراك بنجاح.',
+    'subscription_cancelled' => 'تم إلغاء الاشتراك بنجاح.',
+    'subscription_cannot_be_cancelled' => 'لا يمكن إلغاء هذا الاشتراك.',
+    'subscription_already_active' => 'لديك اشتراك نشط بالفعل.',
+    'subscription_pending_payment' => 'يوجد اشتراك معلق بانتظار الدفع لهذه المركبة. أكمل الدفع لتفعيله.',
+    'subscription_activated' => 'تم تفعيل الاشتراك بنجاح.',
+    'subscription_not_inspected' => 'لا يوجد اشتراك بانتظار الدفع بعد الفحص.',
+    'plan_not_available_for_vehicle_origin' => 'هذه الباقة غير متاحة لمنشأ المركبة المحددة.',
+    'no_payment_required' => 'لا يوجد مبلغ مستحق لهذا الاشتراك.',
+    'no_payment_required_general' => 'لا يوجد مبلغ مستحق للدفع.',
+    'payment_initiated' => 'تم بدء عملية الدفع بنجاح.',
+    'booking_rescheduled'   => 'تم تغيير موعد الحجز بنجاح.',
+    'service_added'         => 'تمت إضافة الخدمة بنجاح.',
+    'service_already_active' => 'هذه الخدمة مفعّلة بالفعل على هذا الحجز.',
+    'booking_not_found'     => 'الحجز غير موجود أو غير نشط.',
+    'payment_link_active'    => 'يوجد رابط دفع نشط بالفعل، أكمل الدفع.',
+    'pending_towing_payment' => 'يوجد حجز آخر بانتظار دفع رسوم النش. أكمل الدفع أو ألغِ الحجز السابق.',
+    'payment_id_required' => 'معرف الدفعة مطلوب.',
+    'payment_success' => 'تم إتمام الدفع بنجاح.',
+    'payment_failed' => 'فشلت عملية الدفع أو تم إلغاؤها.',
+    'payment_not_found'     => 'لم يتم العثور على سجل الدفعة.',
+    'payment_not_initiated' => 'لم يتم بدء الدفع بعد — لا يوجد معرّف من بوابة الدفع.',
+    'payment_verification_failed' => 'تعذر التحقق من حالة الدفع. يرجى المحاولة مرة أخرى.',
+    'idempotency_key_required' => 'يجب إرسال Idempotency-Key في رأس الطلب.',
+    'idempotency_key_invalid' => 'يجب أن يكون Idempotency-Key بين 8 و 128 حرف.',
+    'idempotency_key_mismatch' => 'تم إعادة استخدام Idempotency-Key ببيانات مختلفة عن الطلب الأصلي.',
+    'idempotency_key_in_progress' => 'يوجد طلب بنفس Idempotency-Key قيد المعالجة حالياً.',
+    'inspection_not_pending'   => 'هذا الاشتراك ليس بانتظار الفحص.',
+    'inspection_fee_not_paid'  => 'لا يمكن إتمام الفحص قبل سداد رسوم الفحص.',
+    'booking_date_full' => 'هذا التاريخ ممتلئ بالحجوزات. يرجى اختيار تاريخ آخر.',
+
+    // Rental
+    'no_rental' => 'لا يوجد استئجار لهذا الحجز.',
+    'rental_not_requested' => 'لم يتم طلب استئجار سيارة لهذا الحجز.',
+    'rental_already_started' => 'تم بدء الاستئجار مسبقاً.',
+    'rental_not_active' => 'لا يوجد استئجار نشط لإرجاعه.',
+    'rental_started' => 'تم بدء استئجار السيارة.',
+    'rental_returned' => 'تم إرجاع السيارة وحساب الفاتورة.',
+    'rental_return_requested' => 'تم إرسال طلب إرجاع السيارة. سيتم مراجعة عدد الأيام وإرسال الفاتورة بعد موافقة الإدارة.',
+    'booking_report_required_before_completion' => 'لا يمكن إكمال الحجز قبل إرسال تقرير الصيانة. يمكن أن يحتوي التقرير على ملاحظات أو مرفق أو عناصر أو تكلفة فقط.',
+    'report_content_required' => 'أضف محتوى واحد على الأقل للتقرير: ملاحظات أو مرفق أو عنصر أو تكلفة.',
+    'replacement_car_not_available' => 'السيارة البديلة المختارة غير متاحة.',
+
+    // Legal pages
+    'terms_title' => 'الشروط والأحكام',
+    'privacy_title' => 'سياسة الخصوصية',
+
+    // Next steps
+    'next_step_inspection' => 'يرجى زيارة مركز الصيانة لفحص المركبة ودفع رسوم الفحص.',
+    'next_step_payment_upfront' => 'يرجى دفع رسوم الفحص أولاً ثم زيارة مركز الصيانة لفحص المركبة.',
+    'next_step_wait_inspection' => 'تم استلام الدفعة. يرجى زيارة مركز الصيانة لفحص المركبة وتفعيل الاشتراك.',
+    'next_step_payment' => 'تم فحص السيارة بنجاح. يرجى استكمال دفع الاشتراك.',
+    'next_step_wait' => 'سيتم تفعيل اشتراكك تلقائياً بعد :days يوم.',
+    'next_step_renew' => 'اشتراكك على وشك الانتهاء. جدد الآن للاستمرار.',
+];
